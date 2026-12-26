@@ -4,11 +4,23 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # One pull request for all the updates, so they don't conflict.
+    groups:
+      all:
+        patterns: ["*"]
   - package-ecosystem: pip
     directory: /engine
     schedule:
       interval: weekly
+    # One pull request for all the updates, so they don't conflict.
+    groups:
+      all:
+        patterns: ["*"]
   - package-ecosystem: npm
     directory: /engine/app
     schedule:
       interval: weekly
+    # One pull request for all the updates, so they don't conflict.
+    groups:
+      all:
+        patterns: ["*"]
