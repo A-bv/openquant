@@ -30,7 +30,7 @@ dependencies = [
 # The FastAPI layer that serves the engine over HTTP.
 api = [
     "fastapi==0.168.4",
-    "uvicorn==0.54.0",
+    "uvicorn==0.58.0",
 ]
 dev = [
     "pytest==9.0.3",
