@@ -37,7 +37,7 @@ dev = [
     "pytest-cov==7.1.0",
     "ruff==0.14.5",
     "mypy==1.18.2",
-    "types-requests==2.32.4.20250913",
+    "types-requests==2.33.0.20261030",
 ]
 
 [project.urls]
