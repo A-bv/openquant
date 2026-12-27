@@ -11,11 +11,11 @@
 
 ## About
 
-Finance courses teach formulas that say if a stock is cheap or expensive. OpenQuant lets you try them, then shows if they were right.
+Finance courses teach formulas that say if a stock is cheap or expensive. OpenQuant lets you try them, then shows how they did on real stocks.
 
-They were tested on large US stocks, from 2014 to 2024. Only 44% of the stocks they called cheap beat the market, and the ones they called expensive earned more. So the site shows what a price expects, and never says what a stock is worth.
+They were tried on 50 large US stocks, from 2014 to 2024, and could value 33 of them. Only 44% of the stocks they called cheap beat the market. This result is being checked again. See the [code and results](engine/backtest/).
 
-The test started with 50 stocks, and 33 had enough data to be valued. See the [code and results](engine/backtest/).
+The labs also show a value for a stock. It's what the formulas give for the numbers you choose, not advice.
 
 ## Features
 
@@ -89,7 +89,7 @@ The main formulas exist both in JavaScript, for the **Browser math**, and in Pyt
 
 ### Tests from sample exams
 
-The Engine is checked against sample finance exams from EPFL, a Swiss university.
+Part of the Engine is checked against two sample finance exams from EPFL, a Swiss university.
 
 - **How:** the tests give it the exam's numbers and compare its answer with the exam's.
 - **Why:** the right answers come from outside the project.
@@ -102,7 +102,7 @@ When a question has no answer, the engine stops with an error, e.g. a return tha
 
 ## Tests
 
-- **Engine tests (pytest):** the formulas, the exam answers and the API, without the internet.
+- **Engine tests (pytest):** many of the formulas, the exam answers and the API, without the internet.
 - **Formula tests (pytest, Node.js):** most of the browser's formulas give the same results as the engine's.
 - **Site tests (pytest):** each page has its title, its menu and labels on its sliders.
 - **CI:** GitHub Actions runs them all and the code checks on every push to main.
