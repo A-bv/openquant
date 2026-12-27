@@ -69,6 +69,21 @@ class TestZeroPercentFinancingVsCashDiscount:
         assert 18_500 < r.stream_pv < 19_100
 
 
+class TestFlipDirection:
+    """The advice must say on which side of the break-even rate it changes."""
+
+    @pytest.mark.parametrize("kind", ["receive", "pay"])
+    @pytest.mark.parametrize("rate", [0.01, 0.12])
+    def test_the_answer_changes_on_the_side_named(self, kind, rate):
+        args = dict(first_payment_today=False, kind=kind)
+        r = compare_now_vs_later(18_000, 4_000, 5, rate, **args)
+        text = r.summary_lines()[3]
+        assert ("Above" in text) != ("Below" in text)
+        step = 0.005 if "Above" in text else -0.005
+        other_side = compare_now_vs_later(18_000, 4_000, 5, r.breakeven_rate + step, **args)
+        assert other_side.winner != r.winner
+
+
 class TestProperties:
     def test_at_zero_rate_stream_pv_equals_nominal(self):
         r = compare_now_vs_later(100, 10, 12, rate=0.0, first_payment_today=False)

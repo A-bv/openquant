@@ -107,7 +107,10 @@ class NowVsLaterResult:
             f"This assumes your own money is worth {format_percent(self.rate)}/yr to you"
         )
         if self.breakeven_rate is not None:
-            flips = "below" if self.winner == "now" else "above"
+            # Higher rates shrink the payments: that favours them when you pay,
+            # and the lump sum when you receive.
+            now_wins_at_high_rates = self.kind != "pay"
+            flips = "below" if (self.winner == "now") == now_wins_at_high_rates else "above"
             assumption += (
                 f". {flips.capitalize()} {format_percent(self.breakeven_rate)}/yr the answer flips."
             )
