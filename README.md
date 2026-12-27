@@ -1,75 +1,87 @@
 # OpenQuant
 
+**A website that teaches corporate finance with small interactive cards and real company data.**
+
 [![CI](https://github.com/A-bv/openquant/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/openquant/actions/workflows/ci.yml)
-[![Live site](https://img.shields.io/badge/live-a--bv.github.io%2Fopenquant-2ea44f)](https://a-bv.github.io/openquant/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![React](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black)
+[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-Corporate finance you can actually act on: the whole theory as **interactive
-cards**, guided **decision journeys**, and one honest question — *did the
-theory hold on ten years of real returns?*
+**[Open the live site](https://a-bv.github.io/openquant/).** Based on EPFL's Principles of Finance course. Free, with no account.
 
-The course runs entirely in your browser. The live-ticker labs use the Python
-engine and its FastAPI service; there is no account or paid dependency.
+## About
 
-## Try it
+Finance courses teach formulas that say if a stock is cheap or expensive. OpenQuant lets you try them, then shows if they were right.
 
-| Page | What it is |
-|---|---|
-| **[The 53 cards](https://a-bv.github.io/openquant/)** | The whole theory as a deck of interactive cards: one idea, one picture, one live formula each |
-| **[Should I take this deal?](https://a-bv.github.io/openquant/card1.html)** | A 4-step decision journey: a lump sum now versus payments over time, and the one rate that flips the answer |
-| **[Did the theory hold?](https://a-bv.github.io/openquant/theory.html)** | The valuation theory run on 50 real stocks, 2014 → 2024, against what actually happened |
-| **[Live-ticker labs](https://a-bv.github.io/openquant/labs/)** | Reverse-DCF, diversification, and time-value-of-money tools backed by the API |
-| **[Project map](https://a-bv.github.io/openquant/app.html)** | Everything in one page |
+They were tested on large US stocks, from 2014 to 2024. Only 44% of the stocks they called cheap beat the market, and the ones they called expensive earned more. So the site shows what a price expects, and never says what a stock is worth.
 
-## The honest result
+The test started with 50 stocks, and 33 had enough data to be valued. See the [code and results](engine/backtest/).
 
-The theory says a valuation reveals whether a stock is cheap. So it was run on
-50 large US stocks as of January 2014 and checked against reality in 2024: the
-stocks it called *cheap* beat the market **less than half the time**, and the
-ones it called *expensive* earned more. That is the site's whole stance — a
-valuation tells you **the bet baked into a price**, never the future. No page
-here ever claims "this stock is worth $X".
+## Features
 
-## How it works
+- **[Cards](https://a-bv.github.io/openquant/):** learn one idea at a time, with a picture and a formula whose numbers you can move.
+- **[Deal journey](https://a-bv.github.io/openquant/card1.html):** find out if money now is worth more than payments over time.
+- **[Labs](https://a-bv.github.io/openquant/labs/):** type a US stock and see how much growth its price already expects.
+- **[Reality check](https://a-bv.github.io/openquant/theory.html):** see how the theory did against ten years of real returns.
 
-- Everything under [`site/`](site/) is static HTML, CSS, JavaScript and bundled
-  fonts. It can be opened locally or served by any static host. The two
-  interactive pages use [KaTeX](https://katex.org) from a CDN for typesetting;
-  if it is unavailable, the formulas remain visible as raw text.
-- Reusable browser math lives in [`site/finance.js`](site/finance.js). Both the
-  53-card deck and the guided journey call this module for the core formulas;
-  card-specific visual models stay close to their cards.
-- Every exported shared formula is exercised by
-  [`tests/test_js_parity.py`](tests/test_js_parity.py), which runs the JavaScript
-  through Node and compares the applicable calculations and failure behavior
-  with the local [`engine/`](engine/) package.
-- [`engine/`](engine/) contains the Python engine, its exam-pinned suite, the
-  FastAPI service, React labs, and the historical backtest. Its original Git
-  history was retained when the repositories were consolidated.
-- Pushing to `main` republishes the site automatically
-  ([`deploy-deck.yml`](.github/workflows/deploy-deck.yml)).
+## Architecture
 
+The project has two parts:
+
+- **The course** runs entirely in the browser, so it needs no server.
+- **The labs** are a React app. They ask a Python engine, through an API, for company reports from the SEC and prices from Yahoo Finance.
+
+The [engine](engine/) can also be used alone, as a Python package.
+
+## Technical choices
+
+### Two versions of the same formulas
+
+The cards calculate in JavaScript, and the engine in Python.
+
+- **How:** a test runs the JavaScript formulas and compares most of them with the engine's.
+- **Why:** the cards answer at once, and still give the same result as the engine.
+
+### Formulas checked against exams
+
+The engine is tested with the answers of two EPFL sample exams.
+
+- **How:** each test takes the numbers of an exam question and expects its answer.
+- **Why:** if a change breaks a formula, a test fails.
+
+### Clear failures
+
+When a question has no answer, the engine stops with an error, e.g. a return that can't be calculated.
+
+- **Why:** a wrong number that looks right is worse than no number.
+
+## Tests
+
+- **Engine tests (pytest):** the formulas, the exam answers and the API, without the internet.
+- **Formula tests (pytest, Node.js):** most of the browser's formulas give the same results as the engine's.
+- **Site tests (pytest):** each page has its title, its menu and labels on its sliders.
+- **CI:** GitHub Actions runs them all and the code checks on every push to main.
+
+## Build & run
+
+Requires Python 3.11 or later and Node.js 24.
+
+```sh
+git clone https://github.com/A-bv/openquant.git
+cd openquant
+make install
+make serve        # the course, at http://localhost:5173
+make engine-dev   # the labs and their API, at http://localhost:5173
 ```
-site/        53-card course, journeys, honest check, and shared browser math
-tests/       static-site contracts and JavaScript ↔ Python parity
-engine/      Python engine, API, React labs, backtest, and exam-pinned tests
-docs/        product plan, course notes, and archive
-```
 
-## Run it locally
+Run `make test` for the tests, and `make engine-lint` for the code checks.
 
-```bash
-make install      # engine, Python test tools, and React dependencies
-make serve        # static course on http://localhost:5173
-make engine-dev   # API on :8000 and React labs on :5173
-make test         # all offline engine, API, site, and parity tests
-make engine-lint  # ruff, mypy, and ESLint
-```
+## Deploy
 
-## The numbers behind the "did it hold?" page
+GitHub Actions publishes the site when the course or the labs change on main. The API runs on [Hugging Face](https://a-bv-openquant-api.hf.space/docs). After a quiet period, its first answer takes a few seconds.
 
-They come from the committed [`engine/backtest/`](engine/backtest/),
-run on SEC EDGAR filings and market prices. Nothing on the page is illustrative;
-every figure traces to that study.
+## Author
+Built and maintained by [A-bv](https://github.com/A-bv) · [LinkedIn](https://www.linkedin.com/in/bba4).
 
-MIT licensed. The finance follows Berk & DeMarzo, *Corporate Finance*.
+## License
+MIT. See [LICENSE](LICENSE). The finance follows *Corporate Finance* by Berk and DeMarzo.
