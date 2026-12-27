@@ -146,6 +146,14 @@ class TestScenarioDifferentiation:
             "Scenario IVs are not ordered conservative < base < optimistic."
         )
 
+    @pytest.mark.parametrize("growth", [-0.15, -0.08, -0.05, -0.03, 0.0, 0.03])
+    def test_three_ivs_stay_ordered_when_cash_flow_shrinks(self, growth):
+        result = self._base_result(median_growth=growth, wacc=0.09)
+        ivs = [s.intrinsic_value_per_share for s in result.all_scenarios]
+        assert ivs == sorted(ivs) and len(set(ivs)) == 3
+        growths = [s.growth_rate for s in result.all_scenarios]
+        assert growths == sorted(growths)
+
     def test_conservative_uses_higher_wacc(self):
         """Conservative scenario uses a higher WACC than base."""
         result = self._base_result()

@@ -321,22 +321,25 @@ class FCFAnalyser:
         # ── Scenario growth rates ─────────────────────────────────────────────
 
         # Base case: winsorized median FCF growth
-        # Conservative: base × 0.7
-        # Optimistic: base × 1.3
+        # Conservative: 30% of that growth below base
+        # Optimistic: 30% of that growth above base
+        # The spread uses its size, not its sign, so a shrinking company still
+        # gets a conservative case below base.
         # All capped at MAX_TERMINAL_GROWTH_RATE × 3 for reasonableness
         max_growth_cap = 0.35  # Max 35% projection growth — prevents absurd inputs only
 
+        spread = abs(median_gr)
         growth_base = float(np.clip(median_gr, -0.10, max_growth_cap))
         growth_conservative = float(
             np.clip(
-                median_gr * SCENARIO_CONSERVATIVE_GROWTH_MULT,
+                median_gr - spread * (1 - SCENARIO_CONSERVATIVE_GROWTH_MULT),
                 -0.10,
                 max_growth_cap,
             )
         )
         growth_optimistic = float(
             np.clip(
-                median_gr * SCENARIO_OPTIMISTIC_GROWTH_MULT,
+                median_gr + spread * (SCENARIO_OPTIMISTIC_GROWTH_MULT - 1),
                 -0.10,
                 max_growth_cap,
             )
