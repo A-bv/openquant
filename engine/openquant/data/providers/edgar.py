@@ -261,3 +261,21 @@ class EDGARClient:
             for older in newest_first[1:]:
                 series = series.combine_first(older)
         return series
+
+    def latest_cover_share_count(self, facts: dict) -> Optional[tuple[pd.Timestamp, float]]:
+        """
+        Most recent share count from the cover page of a 10-K or 10-Q.
+
+        It is always in single shares and is updated every quarter, unlike the
+        count in the annual accounts. Companies with several share classes do
+        not report a single one, so it can be missing.
+        """
+        records = (
+            facts.get("facts", {}).get("dei", {})
+            .get("EntityCommonStockSharesOutstanding", {})
+            .get("units", {}).get("shares", [])
+        )
+        if not records:
+            return None
+        latest = max(records, key=lambda r: (r["end"], r.get("filed", "")))
+        return pd.Timestamp(latest["end"]), float(latest["val"])
