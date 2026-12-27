@@ -51,7 +51,8 @@ class EDGARClient:
             "Depreciation",
         ],
         "interest_expense": [
-            "InterestExpense", "InterestAndDebtExpense",
+            "InterestExpense", "InterestExpenseNonoperating",
+            "InterestExpenseDebt", "InterestAndDebtExpense",
         ],
         "net_income": [
             "NetIncomeLoss", "NetIncome",
@@ -173,6 +174,7 @@ class EDGARClient:
         facts: dict,
         concept_tags: list[str],
         unit: str = "USD",
+        merge: bool = False,
     ) -> Optional[pd.Series]:
         """
         Extract annual values for a concept from XBRL facts.
@@ -185,6 +187,7 @@ class EDGARClient:
             concept_tags: List of XBRL tags to try.
             unit: Unit of measurement. Default "USD".
                   Use "shares" for share count data.
+            merge: Fill years missing from the newest tag with the other tags.
 
         Returns:
             pd.Series indexed by fiscal year end date, or None if not found.
@@ -252,4 +255,9 @@ class EDGARClient:
         # "Revenues" to "RevenueFromContractWithCustomerExcludingAssessedTax"
         # in 2019). Always preferring the newest series avoids silently
         # returning stale data from a retired tag.
-        return max(candidates, key=lambda s: s.index.max())
+        newest_first = sorted(candidates, key=lambda s: s.index.max(), reverse=True)
+        series = newest_first[0]
+        if merge:
+            for older in newest_first[1:]:
+                series = series.combine_first(older)
+        return series

@@ -484,3 +484,23 @@ class TestNetDebtFallback:
         """Empty shares series must raise ValueError with a clear message."""
         with pytest.raises(ValueError, match="shares outstanding"):
             self._raises_for_empty_shares([np.nan, np.nan, np.nan])
+
+
+def test_interest_history_survives_a_change_of_tag():
+    """Netflix moved from InterestExpense to InterestExpenseNonoperating."""
+    from openquant.data import EDGARClient
+
+    def records(pairs):
+        return {"units": {"USD": [
+            {"end": f"{y}-12-31", "val": v, "form": "10-K", "fp": "FY", "filed": f"{y + 1}-02-01"}
+            for y, v in pairs
+        ]}}
+
+    facts = {"facts": {"us-gaap": {
+        "InterestExpense": records([(2021, 7), (2022, 8), (2023, 9)]),
+        "InterestExpenseNonoperating": records([(2023, 9), (2024, 10)]),
+    }}}
+    series = EDGARClient().extract_annual_series(
+        facts, EDGARClient.TAG_MAPPINGS["interest_expense"], merge=True
+    )
+    assert series.tolist() == [7, 8, 9, 10]

@@ -60,6 +60,7 @@ class DCFScenario:
     wacc: float                          # Discount rate used
 
     # Projected FCFs — year 1 to n
+    base_fcf: float                      # Cash flow the projection starts from
     projected_fcf: pd.Series             # Index: 1..n
 
     # Present values
@@ -303,7 +304,7 @@ class DCFEngine:
             conservative=conservative,
             base=base,
             optimistic=optimistic,
-            base_fcf=fcf_analysis.latest_fcf,
+            base_fcf=base.base_fcf,
             forecast_horizon=horizon,
             terminal_growth_rate=terminal_growth_rate,
             shares_outstanding=shares_outstanding,
@@ -438,6 +439,7 @@ class DCFEngine:
             scenario_name=scenario_name,
             growth_rate=growth_rate,
             wacc=wacc,
+            base_fcf=projection.base_fcf,
             projected_fcf=projected_fcf,
             pv_fcfs=pv_fcfs,
             pv_fcfs_total=pv_fcfs_total,

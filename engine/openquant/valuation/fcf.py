@@ -93,6 +93,7 @@ class FCFAnalysis:
     # Historical FCF series
     fcf_reported: pd.Series           # OCF - CapEx (as reported)
     fcf_ex_sbc: pd.Series             # FCF excluding stock-based compensation
+    fcf_unlevered: pd.Series          # FCF before after-tax interest: what a DCF discounts
     fcf_per_share: pd.Series          # FCF per diluted share
 
     # FCF margin
@@ -129,6 +130,17 @@ class FCFAnalysis:
         """Most recent annual FCF excluding SBC."""
         clean = self.fcf_ex_sbc.dropna()
         return float(clean.iloc[-1]) if len(clean) > 0 else 0.0
+
+    @property
+    def latest_unlevered_fcf(self) -> float:
+        """Most recent annual FCF available to lenders and shareholders."""
+        clean = self.fcf_unlevered.dropna()
+        return float(clean.iloc[-1]) if len(clean) > 0 else 0.0
+
+    @property
+    def latest_unlevered_fcf_ex_sbc(self) -> float:
+        """Most recent annual unlevered FCF excluding SBC."""
+        return self.latest_unlevered_fcf - (self.latest_fcf - self.latest_fcf_ex_sbc)
 
     @property
     def years_of_history(self) -> int:
@@ -223,9 +235,25 @@ class FCFAnalyser:
 
         tax_latest = float(eff_tax.iloc[-1]) if len(eff_tax) > 0 else tax_3yr_avg
 
+        # ── Unlevered FCF ─────────────────────────────────────────────────────
+        # Operating cash flow is after interest, but the WACC already pays the
+        # lenders and net debt is subtracted at the end. Adding the after-tax
+        # interest back avoids charging the company for its debt twice.
+
+        interest = statements.interest_expense.abs()
+        owes_money = statements.total_debt.fillna(0) > 0
+        if (interest.isna() & owes_money & fcf_reported.notna()).any():
+            warnings.append(
+                "Interest expense is not reported for every year. Missing years "
+                "use the nearest reported ones, or zero if there are none."
+            )
+        interest = interest.interpolate(limit_direction="both").fillna(0)
+        tax_by_year = statements.effective_tax_rate.fillna(tax_3yr_avg)
+        fcf_unlevered = fcf_reported + interest * (1 - tax_by_year)
+
         # ── Growth rates ──────────────────────────────────────────────────────
 
-        fcf_clean = fcf_reported.dropna()
+        fcf_clean = fcf_unlevered.dropna()
         yoy_growth_raw = fcf_clean.pct_change().dropna()
 
         # Percentage growth is only economically meaningful when BOTH the
@@ -345,6 +373,7 @@ class FCFAnalyser:
             company_name=statements.company_name,
             fcf_reported=fcf_reported,
             fcf_ex_sbc=fcf_ex_sbc,
+            fcf_unlevered=fcf_unlevered,
             fcf_per_share=fcf_per_share,
             fcf_margin=fcf_margin,
             fcf_margin_ex_sbc=fcf_margin_ex_sbc,
@@ -407,15 +436,15 @@ class FCFAnalyser:
 
         # Starting FCF
         if use_ex_sbc:
-            base_fcf = analysis.latest_fcf_ex_sbc
+            base_fcf = analysis.latest_unlevered_fcf_ex_sbc
         else:
-            base_fcf = analysis.latest_fcf
+            base_fcf = analysis.latest_unlevered_fcf
 
         if base_fcf <= 0:
             # Try median of last 3 positive years before falling back to all
             # history; refuse to project from a non-positive base because
             # negative * (1+g)^t stays negative and produces meaningless DCFs.
-            fcf_clean = analysis.fcf_reported.dropna()
+            fcf_clean = analysis.fcf_unlevered.dropna()
             positive = fcf_clean[fcf_clean > 0]
             if len(positive) >= 1:
                 base_fcf = float(positive.iloc[-min(3, len(positive)):].median())

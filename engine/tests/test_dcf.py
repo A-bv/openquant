@@ -338,3 +338,35 @@ class TestTerminalValue:
             terminal_growth_rate=0.99,  # absurd — should be capped
         )
         assert result.terminal_growth_rate <= MAX_TERMINAL_GROWTH_RATE
+
+
+# ── Interest belongs to lenders, not to the cash flow being discounted ────────
+
+class TestInterestIsCountedOnce:
+    """Enterprise value depends on the business, not on how it is financed."""
+
+    def _enterprise_value(self, interest, tax=0.25, unknown_interest=False):
+        years = 8
+        statements = make_statements([(10e9 - interest * (1 - tax)) * 1.0] * years)
+        ones = statements.revenue * 0 + 1
+        statements.interest_expense = ones * (float("nan") if unknown_interest else interest)
+        statements.effective_tax_rate = ones * tax
+        statements.total_debt = ones * 40e9
+        analysis = ANALYSER.analyse(statements)
+        result = ENGINE.value(analysis, make_wacc(0.09), 50.0, 1e9, net_debt=0.0)
+        return result.base.enterprise_value, analysis
+
+    def test_borrowing_does_not_change_enterprise_value(self):
+        without_debt, _ = self._enterprise_value(interest=0.0)
+        with_debt, _ = self._enterprise_value(interest=2e9)
+        assert with_debt == pytest.approx(without_debt)
+
+    def test_reported_cash_flow_is_left_as_reported(self):
+        _, analysis = self._enterprise_value(interest=2e9)
+        assert analysis.latest_fcf == pytest.approx(8.5e9)
+        assert analysis.latest_unlevered_fcf == pytest.approx(10e9)
+
+    def test_unknown_interest_is_said_out_loud(self):
+        _, analysis = self._enterprise_value(interest=2e9, unknown_interest=True)
+        assert analysis.latest_unlevered_fcf == pytest.approx(analysis.latest_fcf)
+        assert any("Interest" in w for w in analysis.warnings)

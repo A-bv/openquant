@@ -262,7 +262,11 @@ class DataFetcher:
         revenue = _extract("revenue")
         ebit = _extract("ebit")
         da = _extract("depreciation_amortisation")
-        interest = _extract("interest_expense")
+        interest = self.edgar.extract_annual_series(
+            facts, EDGARClient.TAG_MAPPINGS["interest_expense"], merge=True
+        )
+        if interest is None:
+            warnings.append("Could not find 'interest_expense' in EDGAR data.")
         tax = _extract("tax_expense")
         net_income = _extract("net_income")
         capex_raw = _extract("capital_expenditure")
