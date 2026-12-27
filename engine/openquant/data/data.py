@@ -60,6 +60,10 @@ from .providers.prices import PriceFetcher
 
 # ── Main DataFetcher ──────────────────────────────────────────────────────────
 
+# Fewer shares than this means the filing used thousands or millions as its unit.
+MIN_PLAUSIBLE_SHARES = 100_000
+
+
 class DataFetcher:
     """
     Main data access object for OpenQuant.
@@ -262,7 +266,11 @@ class DataFetcher:
         revenue = _extract("revenue")
         ebit = _extract("ebit")
         da = _extract("depreciation_amortisation")
-        interest = _extract("interest_expense")
+        interest = self.edgar.extract_annual_series(
+            facts, EDGARClient.TAG_MAPPINGS["interest_expense"], merge=True
+        )
+        if interest is None:
+            warnings.append("Could not find 'interest_expense' in EDGAR data.")
         tax = _extract("tax_expense")
         net_income = _extract("net_income")
         capex_raw = _extract("capital_expenditure")
@@ -320,6 +328,15 @@ class DataFetcher:
         debt_a = _align(debt)
         cash_a = _align(cash)
         shares_a = _align(shares)
+        cover = self.edgar.latest_cover_share_count(facts)
+        if cover is not None and cover[0] >= common_idx[-1]:
+            shares_a.iloc[-1] = cover[1]
+        latest_shares = shares_a.dropna()
+        if not latest_shares.empty and latest_shares.iloc[-1] < MIN_PLAUSIBLE_SHARES:
+            raise InsufficientDataError(
+                f"The share count filed for {ticker} ({latest_shares.iloc[-1]:g}) is not "
+                f"plausible, so a value per share cannot be computed."
+            )
         sbc_a = _align(sbc)
         total_assets_a = _align(total_assets_raw)
         curr_assets_a = _align(current_assets)

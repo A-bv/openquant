@@ -218,13 +218,13 @@ class ReverseDCFSolver:
 
         # ── Base FCF ──────────────────────────────────────────────────────────
         if use_ex_sbc:
-            base_fcf = fcf_analysis.latest_fcf_ex_sbc
+            base_fcf = fcf_analysis.latest_unlevered_fcf_ex_sbc
         else:
-            base_fcf = fcf_analysis.latest_fcf
+            base_fcf = fcf_analysis.latest_unlevered_fcf
 
         if base_fcf <= 0:
             # Use median of last 3 positive years
-            clean = fcf_analysis.fcf_reported.dropna()
+            clean = fcf_analysis.fcf_unlevered.dropna()
             positive = clean[clean > 0]
             if len(positive) >= 2:
                 base_fcf = float(positive.iloc[-3:].median())

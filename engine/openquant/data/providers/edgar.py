@@ -51,7 +51,8 @@ class EDGARClient:
             "Depreciation",
         ],
         "interest_expense": [
-            "InterestExpense", "InterestAndDebtExpense",
+            "InterestExpense", "InterestExpenseNonoperating",
+            "InterestExpenseDebt", "InterestAndDebtExpense",
         ],
         "net_income": [
             "NetIncomeLoss", "NetIncome",
@@ -173,6 +174,7 @@ class EDGARClient:
         facts: dict,
         concept_tags: list[str],
         unit: str = "USD",
+        merge: bool = False,
     ) -> Optional[pd.Series]:
         """
         Extract annual values for a concept from XBRL facts.
@@ -185,6 +187,7 @@ class EDGARClient:
             concept_tags: List of XBRL tags to try.
             unit: Unit of measurement. Default "USD".
                   Use "shares" for share count data.
+            merge: Fill years missing from the newest tag with the other tags.
 
         Returns:
             pd.Series indexed by fiscal year end date, or None if not found.
@@ -252,4 +255,27 @@ class EDGARClient:
         # "Revenues" to "RevenueFromContractWithCustomerExcludingAssessedTax"
         # in 2019). Always preferring the newest series avoids silently
         # returning stale data from a retired tag.
-        return max(candidates, key=lambda s: s.index.max())
+        newest_first = sorted(candidates, key=lambda s: s.index.max(), reverse=True)
+        series = newest_first[0]
+        if merge:
+            for older in newest_first[1:]:
+                series = series.combine_first(older)
+        return series
+
+    def latest_cover_share_count(self, facts: dict) -> Optional[tuple[pd.Timestamp, float]]:
+        """
+        Most recent share count from the cover page of a 10-K or 10-Q.
+
+        It is always in single shares and is updated every quarter, unlike the
+        count in the annual accounts. Companies with several share classes do
+        not report a single one, so it can be missing.
+        """
+        records = (
+            facts.get("facts", {}).get("dei", {})
+            .get("EntityCommonStockSharesOutstanding", {})
+            .get("units", {}).get("shares", [])
+        )
+        if not records:
+            return None
+        latest = max(records, key=lambda r: (r["end"], r.get("filed", "")))
+        return pd.Timestamp(latest["end"]), float(latest["val"])
