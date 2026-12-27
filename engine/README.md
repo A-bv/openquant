@@ -4,10 +4,9 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-A corporate-finance engine you can actually trust: every formula is **pinned to
-the worked answer of a real finance exam**, and the whole theory was
-**backtested against ten years of real returns** — including the part where it
-turned out not to predict anything.
+A corporate-finance engine with core formulas **checked against the worked
+answers of two EPFL sample exams**. Its valuation theory was also **tested on ten
+years of real returns**.
 
 ```python
 from openquant.valuation.wacc import capm_cost_of_equity
@@ -33,18 +32,17 @@ anyone who prefers to run the API on Render instead.
 
 Most finance libraries ask you to trust them. This one shows its receipts:
 
-1. **Exam-pinned correctness.** The ~190-test offline suite checks the engine
-   against hand-worked answers from two university finance exams
+1. **Checked against exams.** Two test files compare the engine with the worked
+   answers of two EPFL sample exams
    ([`tests/test_epfl_exam1.py`](tests/test_epfl_exam1.py),
-   [`tests/test_epfl_exam2.py`](tests/test_epfl_exam2.py)) — DCF, WACC, CAPM,
-   beta un/relevering, NPV-vs-IRR traps, portfolio variance, Sharpe. It runs in
-   about one second, fully offline.
+   [`tests/test_epfl_exam2.py`](tests/test_epfl_exam2.py)): free cash flow, beta,
+   CAPM, NPV, IRR, growing annuities, dividends, portfolio risk and Sharpe ratio.
+   The exams don't cover the rest of the engine, e.g. the reverse DCF.
 2. **An honest backtest.** [`backtest/`](backtest/) runs the valuation theory
    on 50 large US stocks as of January 2014 and compares it with what actually
-   happened by 2024. Result: the stocks it called *cheap* beat the market less
-   than half the time. The engine's job is to expose the bet inside a price —
-   not to predict the future — and the backtest is the proof we mean it.
-3. **Loud failures.** No silent wrong answers: impossible inputs raise
+   happened by 2024. It could value 33 of them, and the stocks it called *cheap*
+   beat the market less than half the time. This result is being checked again.
+3. **Clear errors.** Impossible inputs raise an error
    (`IRR` with no real root, growing annuity at `rate == growth`, YTM for an
    unreachable price).
 
@@ -100,10 +98,10 @@ make dev        # API on :8000 and React app on :5173 together
 
 ## Design rules
 
-- **Never claim the impossible.** The engine computes what assumptions a price
-  implies; it never outputs "this stock is worth $X".
-- **Fail loud.** A formula outside its domain raises; it never returns a
-  plausible-looking wrong number.
+- **A value is not a promise.** The engine gives what a model says under your
+  assumptions, not what a stock is really worth.
+- **Stop on impossible inputs.** The formula raises an error instead of returning
+  a number. One limit: an IRR with several answers returns only one of them.
 - **Offline first.** Everything except live fetches runs with zero network:
   the sample fixtures mirror the exact shape EDGAR returns.
 - **Pinned everything.** Dependency versions, exam answers, and the root
