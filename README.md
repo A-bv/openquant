@@ -26,28 +26,73 @@ The test started with 50 stocks, and 33 had enough data to be valued. See the [c
 
 ## Architecture
 
-The project has two parts:
+The project follows a layered architecture.
 
-- **The course** runs entirely in the browser, so it needs no server.
-- **The labs** are a React app. They ask a Python engine, through an API, for company reports from the SEC and prices from Yahoo Finance.
+<p align="center">
+  <a href="docs/architecture-dark.png">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: the Course calculates with the Browser math. The Labs send requests to the API. The API asks the Engine for the results, gets company data from the Data loader and reads the results of the Backtest. The Backtest runs the Engine on past years, gets the accounts through the Data loader and the prices from the Public sources. The Data loader gets data from the Public sources over HTTPS.">
+    </picture>
+  </a>
+  <br>
+  <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
+</p>
 
-The [engine](engine/) can also be used alone, as a Python package.
+The main layers are **Presentation** (what the visitor sees), **API** (the door to the server), **Logic** (the finance formulas) and **Data** (where the numbers come from). The **Study** checks the theory against past years.
+
+<details>
+<summary><b>Built with</b></summary>
+
+| Part | Name | Used for | From |
+| --- | --- | --- | --- |
+| Course | [KaTeX](https://katex.org) | showing the formulas | Community |
+| Labs | [React](https://react.dev) | drawing the pages | Meta |
+| Labs | [Recharts](https://recharts.org) | the charts | Community |
+| Labs | [axios](https://axios-http.com) | the calls to the API | Community |
+| API | [FastAPI](https://fastapi.tiangolo.com) | receiving the requests | Community |
+| Engine | [NumPy](https://numpy.org), [pandas](https://pandas.pydata.org), [SciPy](https://scipy.org) | the calculations | Community |
+| Data loader | [yfinance](https://github.com/ranaroussi/yfinance) | the stock prices | Community |
+| Public sources | [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | the companies' accounts | U.S. government |
+
+</details>
+
+<details>
+<summary><b>Architecture alternatives</b></summary>
+
+- **Everything on the server:** one set of formulas, but the Course would stop working whenever the server is down.
+- **Everything in the browser:** no server to run, but the Labs would have to download and sort the companies' accounts there.
+- **One repository per part:** smaller projects, but a change to a shared formula would have to be made in two of them.
+
+</details>
+
+<details>
+<summary><b>Example workflow: analyzing a stock</b></summary>
+
+1. The visitor types a stock's symbol in the **Labs**, e.g. AAPL.
+2. The **Labs** send it to the **API**.
+3. The **API** asks the **Data loader** for the company's accounts and prices. The **Data loader** uses its recent copy when it has one, and gets the rest from the **Public sources**.
+4. The **API** gives them to the **Engine**, which works out how fast the company must grow to be worth today's price.
+5. The **API** sends the results back. It also reads those of the **Backtest**.
+6. The **Labs** show both, so the visitor sees how reliable the method was in the past.
+
+</details>
 
 ## Technical choices
 
-### Two versions of the same formulas
+### The same formulas in two languages
 
-The cards calculate in JavaScript, and the engine in Python.
+The main formulas exist both in JavaScript, for the **Browser math**, and in Python, for the **Engine**.
 
-- **How:** a test runs the JavaScript formulas and compares most of them with the engine's.
-- **Why:** the cards answer at once, and still give the same result as the engine.
+- **How:** a test runs the JavaScript formulas and compares most of them with the Engine's.
+- **Why:** the Course works without a server, and these formulas give the same answers as the Engine.
 
-### Formulas checked against exams
+### Tests from sample exams
 
-The engine is tested with the answers of two EPFL sample exams.
+The Engine is checked against sample finance exams from EPFL, a Swiss university.
 
-- **How:** each test takes the numbers of an exam question and expects its answer.
-- **Why:** if a change breaks a formula, a test fails.
+- **How:** the tests give it the exam's numbers and compare its answer with the exam's.
+- **Why:** the right answers come from outside the project.
 
 ### Clear failures
 

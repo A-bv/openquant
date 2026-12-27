@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 964" width="1080" height="964" role="img" aria-labelledby="title desc">
+  <title id="title">OpenQuant architecture</title>
+  <desc id="desc">How the project is built, one block per layer, with arrows from each part to the parts it uses. The Course calculates with the Browser math. The Labs send requests to the API. The API asks the Engine for the results, gets company data from the Data loader and reads the results of the Backtest. The Backtest runs the Engine on past years, gets the accounts through the Data loader and the prices from the Public sources. The Data loader gets data from the Public sources over HTTPS.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .band { fill: #f3f5f8; }
+    .card { fill: #ffffff; stroke: #dfe3e8; stroke-width: 1; }
+    .layer { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; letter-spacing: 0.1em; }
+    .sub { font: italic 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #6e7781; }
+    .nm { font: 600 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .ds { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #424a53; }
+    .k { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
+    .kb { fill: #0969da; } .kp { fill: #8250df; } .kg { fill: #1a7f37; } .ko { fill: #bc4c00; } .kn { fill: #6e7781; }
+    .tn { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #59636e; }
+    .lg { font: 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+    .link { stroke-width: 1.7; fill: none; stroke-linecap: round; }
+    .start { stroke: #ffffff; stroke-width: 1.4; }
+    .go { fill: #1f2328; }
+    .go-t { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #ffffff; letter-spacing: 0.06em; }
+    .pill { fill-opacity: 0.11; }
+    .p-kb { fill: #0969da; } .p-kp { fill: #8250df; } .p-kg { fill: #1a7f37; } .p-ko { fill: #bc4c00; } .p-kn { fill: #8c959f; }
+
+    .dash { stroke-dasharray: 7 3; }
+    .hl { font: 700 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .story { font: 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+    .lbl { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .lbl-bg { fill: #ffffff; }
+    .store-top { fill: #f6f8fa; stroke: #dfe3e8; stroke-width: 1; }
+    .link.c1 { stroke: #b3243b; } .h-c1 { fill: #b3243b; } .t-c1 { fill: #b3243b; } .link.c2 { stroke: #6b7a0f; } .h-c2 { fill: #6b7a0f; } .t-c2 { fill: #6b7a0f; } .link.c3 { stroke: #c2359b; } .h-c3 { fill: #c2359b; } .t-c3 { fill: #c2359b; } .link.c4 { stroke: #8a5a2b; } .h-c4 { fill: #8a5a2b; } .t-c4 { fill: #8a5a2b; } .link.c5 { stroke: #4a5568; } .h-c5 { fill: #4a5568; } .t-c5 { fill: #4a5568; }
+  </style>
+  <defs><marker id="a-c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c1" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c2" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c3" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c4" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c5" d="M0,0 L10,5 L0,10 z"/></marker><filter id="sh" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#1f2328" flood-opacity="0.07"/></filter></defs>
+  <rect class="bg" x="0" y="0" width="1080" height="964"/>
+  <text class="hl" x="16" y="38">OpenQuant · Website and Python API · Layered architecture</text>
+  <text class="story" x="16" y="62">The project is split into layers, each with its own job.</text>
+  <path class="link c3" d="M16,98 L64,98" marker-end="url(#a-c3)"/><text class="lg" x="74" y="102">A uses B, in the color of A's card</text>
+  <rect class="pill p-kb" x="16.0" y="114.5" width="50.5" height="16" rx="8"/><text class="k kb" x="23.0" y="126" textLength="36.5">FILES</text><text class="lg" x="74.5" y="126">the project's own code</text>
+  <rect class="pill p-kp" x="318.0" y="114.5" width="64.7" height="16" rx="8"/><text class="k kp" x="325.0" y="126" textLength="50.7">LIBRARY</text><text class="lg" x="390.7" y="126">imported code the project calls</text>
+  <rect class="pill p-kn" x="650.0" y="114.5" width="71.8" height="16" rx="8"/><text class="k kn" x="657.0" y="126" textLength="57.8">EXTERNAL</text><text class="lg" x="729.8" y="126">outside the project</text>
+  <rect class="pill p-ko" x="16.0" y="138.5" width="71.8" height="16" rx="8"/><text class="k ko" x="23.0" y="150" textLength="57.8">LANGUAGE</text><text class="lg" x="95.8" y="150">the language of the code</text>
+  <rect class="band" x="40" y="184" width="340" height="264" rx="14"/>
+  <text class="layer" x="56" y="206">PRESENTATION</text>
+  <text class="sub" x="190.4" y="206">what the visitor sees</text>
+  <rect class="band" x="40" y="488" width="340" height="140" rx="14"/>
+  <text class="layer" x="56" y="510">API</text>
+  <text class="sub" x="98.6" y="510">the door to the server</text>
+  <rect class="band" x="40" y="668" width="340" height="120" rx="14"/>
+  <text class="layer" x="56" y="690">STUDY</text>
+  <text class="sub" x="119.0" y="690">run by hand, apart from the site</text>
+  <rect class="band" x="700" y="184" width="340" height="244" rx="14"/>
+  <text class="layer" x="716" y="206">LOGIC</text>
+  <text class="sub" x="779.0" y="206">the finance formulas</text>
+  <rect class="band" x="700" y="468" width="340" height="120" rx="14"/>
+  <text class="layer" x="716" y="490">DATA</text>
+  <text class="sub" x="768.8" y="490">where the numbers come from</text>
+  <rect class="band" x="700" y="628" width="340" height="120" rx="14"/>
+  <text class="layer" x="716" y="650">OUTSIDE</text>
+  <text class="sub" x="799.4" y="650">not part of the project</text>
+  <rect class="card" x="48" y="218" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <rect class="h-c1" x="48" y="221" width="4" height="70" rx="2"/>
+  <text class="nm" x="64" y="240">Course</text>
+  <rect class="go" x="308" y="226" width="54" height="18" rx="9"/><text class="go-t" x="335" y="238.8" text-anchor="middle" textLength="36">START</text>
+  <text class="ds" x="64" y="260">Teaches the theory with interactive pages.</text>
+  <rect class="pill p-kb" x="64" y="269.5" width="50.5" height="16" rx="8"/><text class="k kb" x="71" y="281" textLength="36.5">FILES</text><text class="tn" x="122.5" y="281">site/name.html</text>
+  <rect class="card" x="48" y="342" width="324" height="96" rx="10" filter="url(#sh)"/>
+  <rect class="h-c3" x="48" y="345" width="4" height="90" rx="2"/>
+  <text class="nm" x="64" y="364">Labs</text>
+  <rect class="go" x="308" y="350" width="54" height="18" rx="9"/><text class="go-t" x="335" y="362.8" text-anchor="middle" textLength="36">START</text>
+  <text class="ds" x="64" y="384">Let the visitor try the theory with live tools.</text>
+  <rect class="pill p-kb" x="64" y="393.5" width="50.5" height="16" rx="8"/><text class="k kb" x="71" y="405" textLength="36.5">FILES</text><text class="tn" x="122.5" y="405">engine/app/src/**/Name.jsx</text>
+  <rect class="pill p-kp" x="64" y="413.5" width="64.7" height="16" rx="8"/><text class="k kp" x="71" y="425" textLength="50.7">LIBRARY</text><text class="tn" x="136.7" y="425">React</text>
+  <rect class="card" x="48" y="522" width="324" height="96" rx="10" filter="url(#sh)"/>
+  <rect class="h-c2" x="48" y="525" width="4" height="90" rx="2"/>
+  <text class="nm" x="64" y="544">API</text>
+  <text class="ds" x="64" y="564">Receives the requests and sends back the results.</text>
+  <rect class="pill p-kb" x="64" y="573.5" width="50.5" height="16" rx="8"/><text class="k kb" x="71" y="585" textLength="36.5">FILES</text><text class="tn" x="122.5" y="585">engine/api/**/name.py</text>
+  <rect class="pill p-kp" x="64" y="593.5" width="64.7" height="16" rx="8"/><text class="k kp" x="71" y="605" textLength="50.7">LIBRARY</text><text class="tn" x="136.7" y="605">FastAPI</text>
+  <rect class="card" x="48" y="702" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <rect class="h-c4" x="48" y="705" width="4" height="70" rx="2"/>
+  <text class="nm" x="64" y="724">Backtest</text>
+  <text class="ds" x="64" y="744">Compares the theory with what really happened.</text>
+  <rect class="pill p-kb" x="64" y="753.5" width="50.5" height="16" rx="8"/><text class="k kb" x="71" y="765" textLength="36.5">FILES</text><text class="tn" x="122.5" y="765">engine/backtest/name.py</text>
+  <rect class="card" x="708" y="218" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="724" y="240">Browser math</text>
+  <text class="ds" x="724" y="260">Calculates in the browser, without a server.</text>
+  <rect class="pill p-kb" x="724" y="269.5" width="50.5" height="16" rx="8"/><text class="k kb" x="731" y="281" textLength="36.5">FILES</text><text class="tn" x="782.5" y="281">site/finance.js</text>
+  <rect class="card" x="708" y="342" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="724" y="364">Engine</text>
+  <text class="ds" x="724" y="384">Does the full calculations, in Python.</text>
+  <rect class="pill p-kb" x="724" y="393.5" width="50.5" height="16" rx="8"/><text class="k kb" x="731" y="405" textLength="36.5">FILES</text><text class="tn" x="782.5" y="405">engine/openquant/**/name.py</text>
+  <rect class="card" x="708" y="502" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <rect class="h-c5" x="708" y="505" width="4" height="70" rx="2"/>
+  <text class="nm" x="724" y="524">Data loader</text>
+  <text class="ds" x="724" y="544">Gets the data and keeps a copy to go faster.</text>
+  <rect class="pill p-kb" x="724" y="553.5" width="50.5" height="16" rx="8"/><text class="k kb" x="731" y="565" textLength="36.5">FILES</text><text class="tn" x="782.5" y="565">engine/openquant/data/**/name.py</text>
+  <rect class="card" x="708" y="662" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="724" y="684">Public sources</text>
+  <text class="ds" x="724" y="704">Give the companies' accounts and stock prices.</text>
+  <rect class="pill p-kn" x="724" y="713.5" width="71.8" height="16" rx="8"/><text class="k kn" x="731" y="725" textLength="57.8">EXTERNAL</text><text class="tn" x="803.8" y="725">SEC EDGAR, Yahoo Finance</text>
+  <path class="link c1" d="M372.0,256.0 L488.5,256.0 M591.5,256.0 L708.0,256.0" marker-end="url(#a-c1)"/><circle class="start h-c1" cx="372.0" cy="256.0" r="3.2"/>
+  <path class="link c3" d="M323.4,438.0 L323.4,458.0 M323.4,478.0 L323.4,522.0" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="323.4" cy="438.0" r="3.2"/>
+  <path class="link c2" d="M372.0,550.8 L390.0,550.8 C419.5,550.8 439.2,519.3 439.2,472.1 L439.2,471.6 M439.2,451.6 L439.2,451.6 C439.2,404.1 539.5,372.4 690.0,372.4 L708.0,372.4" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="372.0" cy="550.8" r="3.2"/>
+  <path class="link c2" d="M372.0,589.2 L390.0,589.2 C405.9,589.2 405.9,582.9 421.8,582.9 M488.8,582.9 C589.4,582.9 589.4,528.6 690.0,528.6 L708.0,528.6" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="372.0" cy="589.2" r="3.2"/>
+  <path class="link c2" d="M323.4,618.0 L323.4,638.0 M323.4,658.0 L323.4,702.0" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="323.4" cy="618.0" r="3.2"/>
+  <path class="link c4" d="M372.0,717.2 L390.0,717.2 C469.9,717.2 523.2,657.6 523.2,568.1 L523.2,568.1 M523.2,548.1 L523.2,548.1 C523.2,458.6 589.9,399.0 690.0,399.0 L708.0,399.0" marker-end="url(#a-c4)"/><circle class="start h-c4" cx="372.0" cy="717.2" r="3.2"/>
+  <path class="link c4" d="M372.0,740.0 L390.0,740.0 C540.5,740.0 640.8,708.6 640.8,661.4 L640.8,661.4 M640.8,641.4 L640.8,641.4 C640.8,594.2 660.5,562.8 690.0,562.8 L708.0,562.8" marker-end="url(#a-c4)"/><circle class="start h-c4" cx="372.0" cy="740.0" r="3.2"/>
+  <path class="link c5" d="M983.4,578.0 L983.4,598.0 M983.4,618.0 L983.4,662.0" marker-end="url(#a-c5)"/><circle class="start h-c5" cx="983.4" cy="578.0" r="3.2"/>
+  <path class="link c4" d="M372.0,762.8 L390.0,762.8 C402.9,762.8 402.9,757.8 415.8,757.8 M494.8,757.8 C592.4,757.8 592.4,715.2 690.0,715.2 L708.0,715.2" marker-end="url(#a-c4)"/><circle class="start h-c4" cx="372.0" cy="762.8" r="3.2"/>
+  <rect class="lbl-bg" x="488.5" y="247.0" width="103.0" height="18"/><text class="lbl t-c1" x="540.0" y="259.6" text-anchor="middle">calculates with</text>
+  <text class="lbl t-c3" x="323.4" y="471.6" text-anchor="middle">send requests</text>
+  <rect class="lbl-bg" x="389.2" y="451.6" width="100.0" height="20.0"/><text class="lbl t-c2" x="439.2" y="465.2" text-anchor="middle">asks for results</text>
+  <rect class="lbl-bg" x="421.8" y="573.9" width="67.0" height="18"/><text class="lbl t-c2" x="455.3" y="586.5" text-anchor="middle">gets data</text>
+  <text class="lbl t-c2" x="323.4" y="651.6" text-anchor="middle">reads results</text>
+  <rect class="lbl-bg" x="506.2" y="548.1" width="34.0" height="20.0"/><text class="lbl t-c4" x="523.2" y="561.7" text-anchor="middle">runs</text>
+  <rect class="lbl-bg" x="598.3" y="641.4" width="85.0" height="20.0"/><text class="lbl t-c4" x="640.8" y="655.0" text-anchor="middle">gets accounts</text>
+  <text class="lbl t-c5" x="983.4" y="611.6" text-anchor="middle">HTTPS</text>
+  <rect class="lbl-bg" x="415.8" y="748.8" width="79.0" height="18"/><text class="lbl t-c4" x="455.3" y="761.4" text-anchor="middle">gets prices</text>
+  <rect class="band" x="16" y="828" width="1048" height="120" rx="14"/>
+  <text class="layer" x="32" y="850">PLATFORM</text>
+  <text class="sub" x="125.6" y="850">what everything above is written in and runs on</text>
+  <rect class="card" x="24.0" y="862" width="510.0" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="40.0" y="884">In the browser</text>
+  <text class="ds" x="40.0" y="904">JavaScript runs the pages and the Browser math.</text>
+  <rect class="pill p-ko" x="40.0" y="913.5" width="71.8" height="16" rx="8"/><text class="k ko" x="47.0" y="925" textLength="57.8">LANGUAGE</text><text class="tn" x="119.8" y="925">JavaScript</text>
+  <rect class="card" x="546.0" y="862" width="510.0" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="562.0" y="884">Outside the browser</text>
+  <text class="ds" x="562.0" y="904">Python runs the rest of the project.</text>
+  <rect class="pill p-ko" x="562.0" y="913.5" width="71.8" height="16" rx="8"/><text class="k ko" x="569.0" y="925" textLength="57.8">LANGUAGE</text><text class="tn" x="641.8" y="925">Python</text>
+</svg>
