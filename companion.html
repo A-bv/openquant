@@ -838,7 +838,7 @@
       fgen:"C \\;=\\; S\\,N(d_1) - K\\,e^{-rT}N(d_2)",
       explain:'With no move expected on average, the option still has value because the stock might swing your way. The wilder the stock and the longer the wait, the more that chance is worth.',
       update:function(v,root){function Ncdf(x){var t=1/(1+0.2316419*Math.abs(x)),d=0.3989423*Math.exp(-x*x/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p;}
-        var S=100,K=100,r=0.05,sig=v.vol/100,T=v.t, d1=((r+sig*sig/2)*T)/(sig*Math.sqrt(T)), d2=d1-sig*Math.sqrt(T), call=S*Ncdf(d1)-K*Math.exp(-r*T)*Ncdf(d2);
+        var S=100,strike=100,r=0.05,sig=v.vol/100,T=v.t, d1=((r+sig*sig/2)*T)/(sig*Math.sqrt(T)), d2=d1-sig*Math.sqrt(T), call=S*Ncdf(d1)-strike*Math.exp(-r*T)*Ncdf(d2);
         q(root,'ans').textContent=money(call); var c=q(root,'chip'); c.className='chip info'; c.textContent='fair value of the call';
         q(root,'note').textContent='at '+v.vol+'% volatility over '+v.t+(v.t===1?' year':' years')+', the call is worth '+money(call);
         q(root,'cvval').textContent=money(call); q(root,'cvbar').style.width=Math.min(call/40*100,100)+'%';
