@@ -85,8 +85,8 @@ The main layers are **Presentation** (what the visitor sees), **API** (the door 
 The main formulas exist both in JavaScript, for the **Browser math**, and in Python, for the **Engine**.
 
 - **How:** a test runs the JavaScript formulas and compares most of them with the Engine's.
-- **Why:** the Course works without a server, and these formulas give the same answers as the Engine.
-- **Exception:** on the Labs' stock page, the sliders use their own formula, which no test compares with the Engine's.
+- **Why:** the Course works without a server, and the test would show a difference with the Engine.
+- **Not compared:** the sliders on the Labs' stock page and some Course examples, which use their own formulas.
 
 ### Tests from sample exams
 
@@ -97,7 +97,7 @@ Part of the Engine is checked against two sample finance exams from EPFL, a Swis
 
 ### Clear failures
 
-When a question has no answer, the engine says so instead of giving a number, e.g. for a return that can't be calculated.
+When a question has no answer, the engine usually says so instead of giving a number, e.g. for a return that can't be calculated.
 
 - **Why:** a wrong number that looks right is worse than no number.
 
