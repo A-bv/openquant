@@ -13,7 +13,7 @@
 
 Finance courses teach formulas that say if a stock is cheap or expensive. OpenQuant lets you try them, then shows how they did on real stocks.
 
-They were tried on 50 large US stocks, from 2014 to 2024, and could value 33 of them. Only 44% of the stocks they called cheap beat the market. This result is being checked again. See the [code and results](engine/backtest/).
+They were tried on 50 large US stocks, from 2014 to 2024, and could value 33 of them. Only 44% of the stocks they called cheap beat the market. These results were calculated before recent fixes to the formulas. They need to be run again. See the [code and results](engine/backtest/).
 
 The labs also show a value for a stock. It's what the formulas give for the numbers you choose, not advice.
 
