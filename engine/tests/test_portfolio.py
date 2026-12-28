@@ -147,3 +147,12 @@ class TestAnalyseDiversification:
         returns = pd.DataFrame({"AAA": [0.01, -0.02, 0.005]})
         with pytest.raises(ValueError, match="at least 2"):
             analyse_diversification(returns)
+
+    def test_sharpe_has_no_answer_without_volatility(self):
+        """The report still works, and shows no number for the ratio."""
+        returns = pd.DataFrame({"AAA": [0.0] * 100, "BBB": [0.0] * 100})
+        report = analyse_diversification(returns)
+
+        assert report.sharpe is None
+        assert report.to_dict()["sharpe"] is None
+        assert any("Sharpe" in line and "undefined" in line for line in report.detail_lines())

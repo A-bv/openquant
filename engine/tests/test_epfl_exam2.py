@@ -218,5 +218,6 @@ class TestExam2P5_IdioAndSharpe:
         sh_b = sharpe_from_stats(0.16, 0.05, math.sqrt(0.26))
         assert sh_a > sh_b
 
-    def test_sharpe_returns_zero_for_zero_std(self):
-        assert sharpe_from_stats(0.10, 0.05, 0.0) == 0.0
+    def test_sharpe_is_undefined_without_volatility(self):
+        with pytest.raises(ValueError, match="undefined"):
+            sharpe_from_stats(0.10, 0.05, 0.0)

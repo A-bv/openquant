@@ -23,6 +23,9 @@ from openquant.config import (
     GROWTH_WINSOR_LOW,
 )
 
+# Below this, a volatility is only rounding noise: dividing by it gives a huge, meaningless ratio.
+_ZERO_VOLATILITY = 1e-12
+
 # ── Return computation ────────────────────────────────────────────────────────
 
 def log_returns(prices: pd.Series) -> pd.Series:
@@ -231,7 +234,11 @@ def bootstrap_ci(
         random_state: Random seed for reproducibility.
 
     Returns:
-        Tuple of (lower_bound, upper_bound).
+        Tuple of (lower_bound, upper_bound). Resamples where the statistic is
+        undefined (NaN) are left out.
+
+    Raises:
+        ValueError: If the statistic is undefined in every resample.
 
     Example:
         >>> returns = np.random.normal(0.001, 0.02, 252)
@@ -247,6 +254,9 @@ def bootstrap_ci(
         statistic_fn(rng.choice(data_array, size=n, replace=True))
         for _ in range(n_resamples)
     ])
+    bootstrap_stats = bootstrap_stats[~np.isnan(bootstrap_stats)]
+    if len(bootstrap_stats) == 0:
+        raise ValueError("The statistic is undefined in every resample.")
 
     alpha = 1 - confidence_level
     lower = np.percentile(bootstrap_stats, 100 * alpha / 2)
@@ -273,9 +283,12 @@ def sharpe_from_stats(
     EPFL Sample Exam 2 Problem 5-Q5b:
         Fund A: E=0.25, Rf=0.05, SD=√0.37 ≈ 0.6083  →  Sh ≈ 0.3287
         Fund B: E=0.16, Rf=0.05, SD=√0.26 ≈ 0.5099  →  Sh ≈ 0.2157
+
+    Raises:
+        ValueError: If std_dev is not positive: the ratio is then undefined.
     """
-    if std_dev <= 0:
-        return 0.0
+    if not std_dev > _ZERO_VOLATILITY:
+        raise ValueError("Sharpe ratio is undefined without positive volatility")
     return (expected_return - risk_free_rate) / std_dev
 
 
@@ -312,14 +325,14 @@ def sharpe_ratio(
 
     Returns:
         Annualised Sharpe ratio.
+
+    Raises:
+        ValueError: If the returns never vary: the ratio is then undefined.
     """
     ann_return = annualise_returns_series(returns, trading_days)
     ann_vol = annualise_vol_series(returns, trading_days)
 
-    if ann_vol == 0:
-        return 0.0
-
-    return (ann_return - risk_free_rate) / ann_vol
+    return sharpe_from_stats(ann_return, risk_free_rate, ann_vol)
 
 
 def sharpe_ratio_with_ci(
@@ -341,12 +354,18 @@ def sharpe_ratio_with_ci(
 
     Returns:
         Tuple of (sharpe, ci_lower, ci_upper).
+
+    Raises:
+        ValueError: If the returns never vary: the ratio is then undefined.
     """
     sr = sharpe_ratio(returns, risk_free_rate, trading_days)
 
     def _sharpe_fn(r: np.ndarray) -> float:
-        s = pd.Series(r)
-        return sharpe_ratio(s, risk_free_rate, trading_days)
+        # A resample can draw the same return every time, even if the data varies.
+        try:
+            return sharpe_ratio(pd.Series(r), risk_free_rate, trading_days)
+        except ValueError:
+            return float("nan")
 
     ci_lower, ci_upper = bootstrap_ci(
         returns,

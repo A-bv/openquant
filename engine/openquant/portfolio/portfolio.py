@@ -208,7 +208,7 @@ class DiversificationReport:
     standalone_vols: np.ndarray   # annualised, per holding
     risk_contributions: np.ndarray
     expected_return: float        # annualised
-    sharpe: float
+    sharpe: Optional[float]       # None if the portfolio has no volatility
     risk_free_rate: float
     correlation: pd.DataFrame
     covariance: pd.DataFrame
@@ -251,6 +251,8 @@ class DiversificationReport:
             f"→ effective bets = DR² = {self.effective_bets:.2f}",
             f"Expected return (Σ w_i·E[R_i], annualised): "
             f"{self.expected_return * 100:.1f}%",
+            "Sharpe = (E[R_p] − r_f)/σ_p: undefined, the portfolio has no volatility"
+            if self.sharpe is None else
             f"Sharpe = (E[R_p] − r_f)/σ_p = "
             f"({self.expected_return * 100:.1f}% − {self.risk_free_rate * 100:.1f}%)"
             f"/{self.portfolio_vol * 100:.1f}% = {self.sharpe:.2f}",
@@ -276,7 +278,7 @@ class DiversificationReport:
             "standalone_vols": [float(x) for x in self.standalone_vols],
             "risk_contributions": [float(x) for x in self.risk_contributions],
             "expected_return": float(self.expected_return),
-            "sharpe": float(self.sharpe),
+            "sharpe": None if self.sharpe is None else float(self.sharpe),
             "risk_free_rate": float(self.risk_free_rate),
             "correlation": self.correlation.round(4).to_dict(),
         }
@@ -327,7 +329,11 @@ def analyse_diversification(
         annualise_returns_series(returns[c], trading_days) for c in returns.columns
     ])
     expected_return = float(w @ ann_returns)
-    sharpe = sharpe_from_stats(expected_return, risk_free_rate, port_vol)
+    # The rest of the report still holds when the ratio has no answer.
+    try:
+        sharpe = sharpe_from_stats(expected_return, risk_free_rate, port_vol)
+    except ValueError:
+        sharpe = None
 
     return DiversificationReport(
         tickers=tickers,

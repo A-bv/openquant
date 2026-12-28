@@ -9,6 +9,8 @@ const PRESETS = [
 ]
 
 const pct = (x, d = 1) => `${(x * 100).toFixed(d)}%`
+// The API sends null when a ratio has no answer, e.g. prices that never move.
+const ratio = x => x == null ? '—' : x.toFixed(2)
 
 function MetricCard({ label, value, sub }) {
   return (
@@ -153,9 +155,9 @@ export default function DiversificationLab({ API }) {
             ))}
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, marginTop: 14 }}>
-              <MetricCard label="Avg correlation" value={data.mean_correlation.toFixed(2)} sub="off-diagonal mean" />
+              <MetricCard label="Avg correlation" value={ratio(data.mean_correlation)} sub={data.mean_correlation == null ? 'undefined: a price never moved' : 'off-diagonal mean'} />
               <MetricCard label="Diversification ratio" value={data.diversification_ratio.toFixed(2)} sub="bets = DR²" />
-              <MetricCard label="Sharpe" value={data.sharpe.toFixed(2)} sub={`(${pct(data.expected_return, 0)} − ${pct(data.risk_free_rate, 0)}) / ${pct(data.portfolio_vol, 0)}`} />
+              <MetricCard label="Sharpe" value={ratio(data.sharpe)} sub={data.sharpe == null ? 'undefined: no volatility' : `(${pct(data.expected_return, 0)} − ${pct(data.risk_free_rate, 0)}) / ${pct(data.portfolio_vol, 0)}`} />
             </div>
 
             <div style={{ marginTop: 14, fontSize: 12, color: '#9CA3AF', lineHeight: 1.6, fontFamily: 'monospace' }}>

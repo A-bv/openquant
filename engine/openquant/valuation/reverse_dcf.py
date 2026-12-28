@@ -103,10 +103,15 @@ class ReverseDCFResult:
         return self.implied_growth_rate > self.historical_median_growth
 
     @property
-    def implied_vs_historical_ratio(self) -> float:
-        """Implied growth / historical median. >1 means above-average expected."""
-        if self.historical_median_growth == 0:
-            return 0.0
+    def implied_vs_historical_ratio(self) -> Optional[float]:
+        """
+        Implied growth / historical median. >1 means above-average expected.
+
+        None if the median is zero or negative: there is then no "times the
+        historical growth", and two negative rates would even give >1.
+        """
+        if self.historical_median_growth <= 0:
+            return None
         return self.implied_growth_rate / self.historical_median_growth
 
 

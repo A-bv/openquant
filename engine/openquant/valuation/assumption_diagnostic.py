@@ -417,6 +417,7 @@ class DiagnosticBuilder:
         reverse_result: Optional[ReverseDCFResult],
     ) -> DimensionScore:
         """Is implied growth plausible vs history, industry, and GDP?"""
+        ratio: Optional[float]
         if reverse_result is None or not isinstance(reverse_result, ReverseDCFResult):
             # Use base case DCF growth as proxy
             base_growth = dcf_result.base.growth_rate
@@ -429,18 +430,21 @@ class DiagnosticBuilder:
 
         gdp_growth = 0.03  # Long-run nominal GDP
 
-        if base_growth > gdp_growth * 4 or ratio > GROWTH_SEVERE_MULT:
+        # Without a ratio, only the comparison with GDP growth remains.
+        if base_growth > gdp_growth * 4 or (ratio is not None and ratio > GROWTH_SEVERE_MULT):
             return DimensionScore(
                 name="Growth Reasonableness",
                 severity=SEVERITY_SEVERE,
                 rating=DiagnosticRating.RED,
                 message=f"Implied growth ({base_growth:.1%}) is very high vs history ({hist_growth:.1%}).",
                 detail=(
-                    f"Implied growth is {ratio:.1f}× historical median. "
-                    "Very few companies sustain above-GDP growth for 10 years."
+                    ("Historical median growth is not positive, so no multiple can be given. "
+                     if ratio is None else
+                     f"Implied growth is {ratio:.1f}× historical median. ")
+                    + "Very few companies sustain above-GDP growth for 10 years."
                 ),
             )
-        elif ratio > GROWTH_MILD_MULT or base_growth > gdp_growth * 2:
+        elif (ratio is not None and ratio > GROWTH_MILD_MULT) or base_growth > gdp_growth * 2:
             return DimensionScore(
                 name="Growth Reasonableness",
                 severity=SEVERITY_MILD,
@@ -451,7 +455,12 @@ class DiagnosticBuilder:
             name="Growth Reasonableness",
             severity=SEVERITY_NONE,
             rating=DiagnosticRating.GREEN,
-            message=f"Implied growth ({base_growth:.1%}) is consistent with history ({hist_growth:.1%}).",
+            message=(
+                f"Implied growth ({base_growth:.1%}) is moderate, but cannot be compared "
+                f"as a multiple of history ({hist_growth:.1%})."
+                if ratio is None else
+                f"Implied growth ({base_growth:.1%}) is consistent with history ({hist_growth:.1%})."
+            ),
         )
 
     # ── Dimension 8: Reinvestment support (3-check) ───────────────────────────

@@ -164,15 +164,21 @@ class TestSharpeRatio:
 
     def test_positive_returns_positive_sharpe(self):
         """Positive mean return above rf gives positive Sharpe."""
-        returns = pd.Series([0.001] * 252)
+        returns = pd.Series([0.001, 0.002] * 126)
         sr = sharpe_ratio(returns, risk_free_rate=0.0)
         assert sr > 0
 
-    def test_zero_vol_returns_zero(self):
-        """Zero volatility returns zero Sharpe (avoids division by zero)."""
-        returns_const = pd.Series([0.0] * 252)
-        sr = sharpe_ratio(returns_const, risk_free_rate=0.0)
-        assert sr == 0.0
+    @pytest.mark.parametrize("daily_return", [0.0, 0.001])
+    def test_undefined_when_returns_never_vary(self, daily_return):
+        """0.001 leaves a rounding residue in the volatility: it must not give a huge ratio."""
+        with pytest.raises(ValueError, match="undefined"):
+            sharpe_ratio(pd.Series([daily_return] * 252), risk_free_rate=0.0)
+
+    def test_ci_skips_resamples_that_never_vary(self):
+        """With 3 observations, some resamples repeat one value; the interval stays usable."""
+        sr, lower, upper = sharpe_ratio_with_ci(pd.Series([0.01, -0.01, 0.02]), n_resamples=200)
+        assert np.isfinite([sr, lower, upper]).all()
+        assert lower < upper
 
     def test_sharpe_with_ci_returns_three_values(self):
         """sharpe_ratio_with_ci returns (sr, lower, upper)."""

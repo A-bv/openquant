@@ -28,6 +28,7 @@ Dependency rule: zero Streamlit imports. Pure Python. Fully testable.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Optional
 
 import pandas as pd
 
@@ -88,10 +89,10 @@ class DCFScenario:
     warnings: list[str] = field(default_factory=list)
 
     @property
-    def upside_downside(self) -> float:
-        """% upside (positive) or downside (negative) vs current price."""
+    def upside_downside(self) -> Optional[float]:
+        """% upside (positive) or downside (negative) vs current price. None without a positive price."""
         if self.current_price <= 0:
-            return 0.0
+            return None
         return (self.intrinsic_value_per_share - self.current_price) / self.current_price
 
     @property
@@ -144,7 +145,7 @@ class DCFResult:
         )
 
     @property
-    def base_upside(self) -> float:
+    def base_upside(self) -> Optional[float]:
         return self.base.upside_downside
 
 
